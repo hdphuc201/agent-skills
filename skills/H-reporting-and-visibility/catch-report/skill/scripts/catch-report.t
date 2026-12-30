@@ -58,6 +58,16 @@ for since in 2w '7 days' 3days; do
   status="$(run run --since "$since" --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
   [[ "$status" == 2 && ! -s "$root/out" ]] || fail "--since '$since' exits 2 instead of reading another period (got $status)"
 done
+# A date after today leaves an empty window, so a mistyped year would read as "nothing was caught".
+today="$(date +%F)"
+tomorrow="$(date -d tomorrow +%F 2>/dev/null || date -v+1d +%F)"
+for since in "$tomorrow" 2099-01-01; do
+  status="$(run run --since "$since" --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
+  [[ "$status" == 2 && ! -s "$root/out" ]] && grep -Fxq "catch-report: --since $since is in the future; today is $today" "$root/err" ||
+    fail "--since $since after today exits 2 with no stdout and the future date message (got $status)"
+done
+status="$(run run --since "$today" --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
+[[ "$status" == 0 ]] && has "Catch report since $today" || fail "--since today is still accepted (got $status)"
 ok 'usage: no arguments and --help exit 0, wrong input exits 2'
 
 for option in --since --stats --findings --limit --agent --claude-dir --codex-dir --cursor-dir --gemini-dir; do
