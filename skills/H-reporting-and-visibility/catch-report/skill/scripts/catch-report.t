@@ -72,6 +72,9 @@ status="$(run run --since "$today" --stats "$root/stats.jsonl" --findings "$root
 # West of UTC in the evening the UTC day has already begun while the local one has not: it is not the future.
 status="$(TZ=XXX+24 run run --since "$(date -u +%F)" --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
 [[ "$status" == 0 ]] || fail "--since accepts a UTC day that has begun (got $status)"
+# East of UTC today's midnight can still be ahead in UTC, however today is written.
+status="$(TZ=XXX-24 run run --since "$(TZ=XXX-24 date +%F) 00:00" --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
+[[ "$status" == 0 ]] || fail "--since accepts today with a time where the UTC day has not begun (got $status)"
 ok 'usage: no arguments and --help exit 0, wrong input exits 2'
 
 for option in --since --stats --findings --limit --agent --claude-dir --codex-dir --cursor-dir --gemini-dir; do

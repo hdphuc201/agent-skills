@@ -119,7 +119,7 @@ else
   # UTC instant, so compare it with the UTC now. Today's local date always passes: east of UTC its
   # midnight read as UTC can still be ahead.
   today="$(date +%F)"
-  [[ "$SINCE" == "$today" || ! "$cutoff" > "$(utc_ago 0 m)" ]] || { printf 'catch-report: --since %s is in the future; today is %s\n' "$SINCE" "$today" >&2; exit 2; }
+  [[ "$cutoff" == "${today}T00:00:00" || ! "$cutoff" > "$(utc_ago 0 m)" ]] || { printf 'catch-report: --since %s is in the future; today is %s\n' "$SINCE" "$today" >&2; exit 2; }
 fi
 
 # Review records carry local time with its offset; .utc is the same instant in the form of $cutoff. A torn line
